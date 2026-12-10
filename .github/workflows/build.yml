@@ -1,0 +1,41 @@
+name: Extract and Build
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lihat isi repo
+        run: ls -la
+      - name: Ekstrak zip
+        run: |
+          Z=$(find . -maxdepth 1 -iname '*.zip' | head -n1)
+          echo "Zip ditemukan: $Z"
+          test -n "$Z"
+          mkdir -p src
+          unzip -q "$Z" -d src
+          find src -maxdepth 3
+          S=$(find src -name settings.gradle.kts | head -n1)
+          test -n "$S"
+          echo "PROJ=$(dirname "$S")" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Terima lisensi SDK
+        run: yes | sdkmanager --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.5
+      - name: Build
+        run: |
+          cd "$PROJ"
+          gradle assembleDebug --stacktrace
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbx-poc-debug
+          path: out/*.apk
