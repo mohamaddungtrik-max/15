@@ -49,7 +49,7 @@ private class CaptureThread(
     private val blocks: AtomicInteger,
     private val zero: AtomicInteger,
     private val onMati: (String) -> Unit
-) {
+) : Cap {
     @Volatile private var alive = true
     private val buf = ShortArray(chunk)
     private val th = Thread({ loop() }, "cap-$nama")
