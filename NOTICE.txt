@@ -1,0 +1,6 @@
+DBX PoC
+Copyright (c) 2026 Banjarmadu. All rights reserved.
+
+Aplikasi ini memakai pustaka pihak ketiga:
+- Shizuku API (dev.rikka.shizuku) - lisensi Apache License 2.0
+- AndroidX Core KTX - lisensi Apache License 2.0
